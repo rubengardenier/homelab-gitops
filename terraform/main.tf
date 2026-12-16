@@ -23,6 +23,7 @@ data "talos_machine_configuration" "controlplane" {
 
   config_patches = [
     file("${path.module}/patches/controlplane.yaml"),
+    file("${path.module}/patches/controlplane-schedulable.yaml"),
     file("${path.module}/patches/controlplane-${each.value}.yaml")
   ]
 }
@@ -53,8 +54,9 @@ resource "talos_machine_configuration_apply" "controlplane" {
   node                        = each.key
   endpoint                    = each.key
 
-  # Use insecure mode for initial apply to nodes in maintenance mode
-  apply_mode = "reboot"
+  # Talos decides per change whether a reboot is needed ("reboot" mode was
+  # removed from apply-config in Talos v1.14)
+  apply_mode = "auto"
 }
 
 # Apply configuration to worker nodes
@@ -66,8 +68,9 @@ resource "talos_machine_configuration_apply" "worker" {
   node                        = each.key
   endpoint                    = each.key
 
-  # Use insecure mode for initial apply to nodes in maintenance mode
-  apply_mode = "reboot"
+  # Talos decides per change whether a reboot is needed ("reboot" mode was
+  # removed from apply-config in Talos v1.14)
+  apply_mode = "auto"
 }
 
 # Bootstrap the cluster (only needed once)

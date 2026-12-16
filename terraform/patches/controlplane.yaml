@@ -1,24 +1,18 @@
-# Control Plane specific patches
-# Add your customizations here
+# Control plane patches (Talos v1.14 multi-document config)
+#
+# KubePrism (127.0.0.1:7445) is enabled by default via the generated
+# KubePrismConfig document, so it no longer needs a patch here.
 
-machine:
-  # Enable KubePrism for HA API access
-  features:
-    kubePrism:
-      enabled: true
-      port: 7445
-    stableHostname: false
-
-  # Install disk configuration
-  install:
-    disk: /dev/nvme0n1
-    wipe: false
-
-
-cluster:
-  # Allow scheduling on control plane (optional, for small clusters)
-  allowSchedulingOnControlPlanes: true
-
-  # Proxy disabled (using Cilium or other CNI)
-  # proxy:
-  #   disabled: true
+# Install disk
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/nvme0n1"
+  wipe: false
+---
+# Drop the generated KubeNodeConfig (which carries the control-plane
+# NoSchedule taint); controlplane-schedulable.yaml re-adds it without the taint.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+$patch: delete

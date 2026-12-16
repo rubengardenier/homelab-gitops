@@ -1,0 +1,8 @@
+# Allow workloads on control plane nodes (replaces the deprecated
+# .cluster.allowSchedulingOnControlPlanes): same labels as the generated
+# KubeNodeConfig, but without the node-role.kubernetes.io/control-plane taint.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  node-role.kubernetes.io/control-plane: ""
+  node.kubernetes.io/exclude-from-external-load-balancers: ""

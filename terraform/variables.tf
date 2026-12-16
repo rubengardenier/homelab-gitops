@@ -22,11 +22,11 @@ variable "worker_nodes" {
 variable "talos_version" {
   description = "Talos version to use"
   type        = string
-  default     = "v1.11.0"
+  default     = "v1.14.8"
 }
 
 variable "kubernetes_version" {
   description = "Kubernetes version to use"
   type        = string
-  default     = "1.32.1"
+  default     = "1.36.3"
 }
