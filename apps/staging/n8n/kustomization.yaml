@@ -3,4 +3,5 @@ kind: Kustomization
 namespace: n8n
 resources:
   - ../../base/n8n
-  - n8n-secrets.sops.yaml
+generators:
+  - secret-generator.yaml
