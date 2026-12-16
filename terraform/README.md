@@ -100,6 +100,8 @@ talosctl --talosconfig ./talosconfig health
 # Kubernetes nodes
 KUBECONFIG=./kubeconfig kubectl get nodes -o wide
 
-# Upgrade Talos
-talosctl --talosconfig ./talosconfig upgrade --image ghcr.io/siderolabs/installer:v1.11.0
+# Upgrade Talos (one node at a time; since v1.14 only Image Factory installers
+# are published, this schematic is the vanilla one without extensions)
+talosctl --talosconfig ./talosconfig -n <node-ip> upgrade \
+  --image factory.talos.dev/installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba:v1.14.8
 ```

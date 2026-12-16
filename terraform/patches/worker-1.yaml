@@ -1,20 +1,20 @@
-# Worker 1 specific patches
+# Worker 1 specific patches (Talos v1.14 multi-document config)
 
-machine:
-  # Install disk configuration
-  install:
-    disk: /dev/nvme0n1
-    wipe: false
-
-  # Network configuration
-  network:
-    hostname: talos-worker-1
-
-  # Disable stableHostname so static hostname can be set
-  features:
-    stableHostname: false
-
-  # Kubelet configuration
-  kubelet:
-    extraArgs:
-      rotate-server-certificates: "true"
+# Install disk
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/nvme0n1"
+  wipe: false
+---
+# Static hostname
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: off
+hostname: talos-worker-1
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+extraArgs:
+  rotate-server-certificates: "true"

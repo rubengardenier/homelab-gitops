@@ -1,3 +1,4 @@
-machine:
-  network:
-    hostname: talos-cp-1
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: off
+hostname: talos-cp-1
