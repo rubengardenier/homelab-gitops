@@ -1,8 +1,31 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Amsterdam",
   "kubernetes": {
-    "fileMatch": [
-      "\\.yaml$"
-    ]
-  }
+    "managerFilePatterns": ["/\\.yaml$/"]
+  },
+  "flux": {
+    "managerFilePatterns": ["/\\.yaml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Flux components are upgraded as a whole via the flux manager (fluxcd/flux2), never per controller image",
+      "matchManagers": ["kubernetes"],
+      "matchFileNames": ["clusters/**/flux-system/**"],
+      "enabled": false
+    },
+    {
+      "description": "k8s.io Go modules must move in lockstep",
+      "matchDatasources": ["go"],
+      "matchPackageNames": ["k8s.io/**"],
+      "groupName": "kubernetes go modules"
+    },
+    {
+      "description": "Automerge patch updates; there is no CI, so do not wait for status checks",
+      "matchUpdateTypes": ["patch", "digest"],
+      "automerge": true,
+      "ignoreTests": true
+    }
+  ]
 }
