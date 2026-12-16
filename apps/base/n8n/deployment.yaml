@@ -18,6 +18,8 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: n8n
         image: n8nio/n8n:2.30.3
@@ -28,19 +30,37 @@ spec:
         securityContext:
           allowPrivilegeEscalation: false
           runAsNonRoot: true
+          capabilities:
+            drop:
+              - ALL
         envFrom:
         - configMapRef:
             name: n8n-configmap
         - secretRef:
             name: n8n-secrets
+        # n8n waits for Postgres and runs migrations on boot; give it up to
+        # 5 minutes before the liveness probe may kill it.
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: 5678
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 30
         livenessProbe:
           httpGet:
             path: /healthz
             port: 5678
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
         readinessProbe:
           httpGet:
             path: /healthz
             port: 5678
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
         resources:
           limits:
             cpu: "1.0"
