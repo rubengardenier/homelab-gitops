@@ -3,4 +3,15 @@ kind: Kustomization
 namespace: monitoring
 resources:
   - ../../base/kube-prometheus-stack/
-  - grafana-admin-secret.sops.yaml
+generators:
+  - secret-generator.yaml
+patches:
+  # Grafana's admin.existingSecret also needs the user name; it is not sensitive.
+  - patch: |-
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: grafana-admin-secret
+        namespace: monitoring
+      stringData:
+        admin-user: admin

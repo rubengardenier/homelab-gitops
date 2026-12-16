@@ -1,13 +1,13 @@
 # homelab-gitops
 
-GitOps repository for my Talos Kubernetes homelab, managed with FluxCD.
+GitOps repository for my Talos Kubernetes homelab, managed with Argo CD.
 
 ## Repository structure
 
 - `terraform/` – Talos cluster provisioning with Terraform (IPs and secrets are gitignored).
-- `clusters/` – Flux bootstrap and per-cluster Kustomizations (currently `staging` with a future `production` placeholder).
+- `clusters/` – Argo CD app-of-apps per cluster (currently `staging`): `root.yaml` plus one `Application` per component in `clusters/staging/apps/`.
 - `apps/` – Application manifests (e.g. Linkding, Mealie) with base and environment overlays.
-- `infrastructure/` – Shared platform services, such as networking and Cloudflare Tunnel.
+- `infrastructure/` – Shared platform services: Argo CD itself, storage, networking and Cloudflare Tunnel.
 - `monitoring/` – kube-prometheus-stack (Prometheus, Alertmanager, Grafana) plus cluster-specific configuration.
 
 ## Cluster provisioning
@@ -22,10 +22,44 @@ make apply
 make export-configs
 ```
 
+## GitOps with Argo CD
+
+Argo CD watches `main` and syncs every `Application` in `clusters/staging/apps` (automated, prune + self-heal).
+Sync waves replace Flux's `dependsOn`: Argo CD (`-1`), then infrastructure / networking / storage /
+metrics-server / monitoring namespace (`0`), then kube-prometheus-stack and the apps (`1`).
+
+Helm charts (csi-driver-nfs, metrics-server, kube-prometheus-stack) are Argo CD `Application`s with a chart
+source; chart versions and values live in `clusters/staging/apps/*.yaml`.
+
+### Secrets (SOPS + KSOPS)
+
+Secrets stay SOPS-encrypted with age (see the `.sops.yaml` files). Each encrypted file is referenced by a
+`secret-generator.yaml` (KSOPS) instead of being listed under `resources`; the Argo CD repo-server decrypts
+them at render time with the age key from the `sops-age` Secret in the `argocd` namespace.
+
+```bash
+# edit a secret (needs the age private key locally)
+sops apps/staging/n8n/n8n-secrets.sops.yaml
+# render a path exactly like Argo CD does
+kustomize build --enable-alpha-plugins --enable-exec apps/staging
+```
+
+### Bootstrap (new cluster)
+
+```bash
+kubectl create namespace argocd
+kubectl -n argocd create secret generic sops-age --from-file=age.agekey=/path/to/age.agekey
+kubectl apply --server-side -k infrastructure/argocd
+kubectl apply -f clusters/staging/root.yaml
+```
+
+UI: `kubectl -n argocd port-forward svc/argocd-server 8080:443`, user `admin`, initial password:
+`kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d`.
+
 ## Tech stack & focus
 
-- Talos Linux, Kubernetes, FluxCD, Kustomize, Helm
+- Talos Linux, Kubernetes, Argo CD, Kustomize, Helm
 - Terraform for cluster provisioning
 - GitOps-driven deployments and upgrades (incl. Renovate)
-- SOPS-encrypted secrets and Cloudflare-backed ingress
+- SOPS-encrypted secrets (KSOPS) and Cloudflare-backed ingress
 - Goal: treat the homelab as production-like IaC to practice cloud-native platform engineering.

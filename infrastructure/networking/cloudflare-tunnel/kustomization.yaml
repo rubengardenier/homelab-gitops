@@ -5,4 +5,5 @@ namespace: networking
 resources:
   - namespace.yaml
   - cloudflare.yaml
-  - secret.yaml
+generators:
+  - secret-generator.yaml
