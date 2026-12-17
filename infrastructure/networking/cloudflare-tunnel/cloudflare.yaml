@@ -85,4 +85,6 @@ data:
         service: http://10.105.90.19:80
       - hostname: openwebui.homekube.dev
         service: http://10.100.84.127:8080
+      - hostname: argocd.homekube.dev
+        service: http://argocd-server.argocd.svc.cluster.local:80
       - service: http_status:404

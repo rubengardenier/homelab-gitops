@@ -9,4 +9,5 @@ resources:
   - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
 patches:
   - path: argocd-cm.yaml
+  - path: argocd-cmd-params-cm.yaml
   - path: repo-server-ksops.yaml

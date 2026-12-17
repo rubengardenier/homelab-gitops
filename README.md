@@ -53,7 +53,8 @@ kubectl apply --server-side -k infrastructure/argocd
 kubectl apply -f clusters/staging/root.yaml
 ```
 
-UI: `kubectl -n argocd port-forward svc/argocd-server 8080:443`, user `admin`, initial password:
+UI: https://argocd.homekube.dev (Cloudflare tunnel; needs a proxied CNAME `argocd` → `<tunnel-id>.cfargotunnel.com`),
+user `admin`, initial password (change it after the first login):
 `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d`.
 
 ## Tech stack & focus

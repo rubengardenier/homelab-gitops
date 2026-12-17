@@ -18,3 +18,5 @@ data:
       end
     end
     return hs
+  # Public URL via the Cloudflare tunnel (infrastructure/networking/cloudflare-tunnel)
+  url: https://argocd.homekube.dev
